@@ -1,0 +1,601 @@
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    background: #ffffff;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* App Container */
+.app-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+}
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 50px;
+    padding: 0 20px;
+}
+
+header a {
+    color: #666;
+    text-decoration: none;
+    font-size: 2rem;
+    transition: color 0.2s ease;
+}
+
+header a:hover {
+    color: #007bff;
+}
+
+header h1 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: #333;
+    font-weight: 600;
+    text-align: left;
+}
+
+.game-status {
+    display: none; /* Hide for now to match the clean design */
+}
+
+/* Main Game Area */
+.game-area {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.boards-container {
+    display: flex;
+    gap: 100px;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+/* Board Sections */
+.board-section {
+    text-align: center;
+}
+
+.board-section h2 {
+    font-size: 1.3rem;
+    margin-bottom: 30px;
+    color: #333;
+    font-weight: 500;
+    text-align: center;
+}
+
+/* Board Container */
+.board-container {
+    position: relative;
+    display: inline-block;
+}
+
+/* Game Board */
+.board {
+    display: grid;
+    grid-template-rows: repeat(10, 1fr);
+    gap: 0;
+    background: #ffffff;
+    border: 2px solid #ddd;
+    padding: 0;
+    box-shadow: none;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 0;
+}
+
+/* Board Cells */
+.cell {
+    width: 35px;
+    height: 35px;
+    background: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background-color 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* Player Board Cells */
+.player-board .cell {
+    background: #ffffff;
+    border-color: #ddd;
+}
+
+.player-board .cell:hover {
+    background: #f8f9fa;
+}
+
+/* Enemy Board Cells */
+.enemy-board .cell:hover {
+    background: #f0f8ff;
+}
+
+/* Disabled enemy board during AI turn */
+.enemy-board.ai-turn .cell {
+    cursor: not-allowed;
+}
+
+.enemy-board.ai-turn .cell:hover {
+    background: #ffffff !important;
+}
+
+/* Hit and Miss States */
+.cell.hit {
+    background: #dc3545 !important;
+    color: #fff;
+    position: relative;
+    border: 2px solid #dc3545 !important;
+}
+
+.cell.hit::after {
+    content: '✕';
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff;
+}
+
+.cell.miss {
+    background: #ffffff !important;
+    position: relative;
+}
+
+.cell.miss::after {
+    content: '•';
+    font-size: 20px;
+    color: #333;
+}
+
+/* Blocked cells (adjacent to sunk ships) */
+.cell.blocked {
+    background: #e9ecef !important;
+    cursor: not-allowed;
+    position: relative;
+    opacity: 0.6;
+    border: 1px solid #dee2e6;
+}
+
+.cell.blocked:hover {
+    background: #e9ecef !important;
+    opacity: 0.6;
+}
+
+.cell.blocked::after {
+    content: '×';
+    font-size: 12px;
+    color: #adb5bd;
+    opacity: 0.7;
+}
+
+.cell.ship {
+    background: #ffffff !important;
+    border: 2px solid #007bff;
+    border-radius: 2px;
+}
+
+/* Hit ships should override ship styling */
+.cell.ship.hit {
+    background: #dc3545 !important;
+    border: 2px solid #dc3545 !important;
+}
+
+.cell.sunk {
+    background: #007bff !important;
+    color: #fff;
+    border: 2px solid #007bff;
+}
+
+.cell.sunk::after {
+    content: '✕';
+    font-size: 18px;
+    font-weight: bold;
+    color: #fff;
+}
+
+/* Board Labels */
+.board-labels {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+}
+
+.row-labels {
+    position: absolute;
+    left: -25px;
+    top: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: calc(100% - 4px);
+}
+
+.row-labels span {
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.col-labels {
+    position: absolute;
+    top: -25px;
+    left: 2px;
+    display: flex;
+    gap: 0;
+    width: calc(100% - 4px);
+}
+
+.col-labels span {
+    width: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+/* Footer Controls */
+.game-controls {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+.game-controls button {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.game-controls button:hover {
+    background: #0056b3;
+}
+
+.game-controls button:active {
+    background: #004085;
+}
+
+.ships-remaining {
+    display: none; /* Hide for cleaner look like in screenshot */
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .boards-container {
+        flex-direction: column;
+        gap: 40px;
+    }
+    
+    .app-container {
+        padding: 15px;
+    }
+    
+    header h1 {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .cell {
+        width: 28px;
+        height: 28px;
+    }
+    
+    .row-labels span,
+    .col-labels span {
+        width: 28px;
+        height: 28px;
+        font-size: 0.9rem;
+    }
+    
+    .game-controls {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+    }
+    
+    .ships-remaining {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+/* Animations */
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(0, 123, 255, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(0, 123, 255, 0);
+    }
+}
+
+.cell.active {
+    animation: pulse 2s infinite;
+}
+
+/* Ship Placement Styles */
+.placement-controls {
+    margin-top: 20px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+    text-align: center;
+}
+
+.orientation-btn, .auto-place-btn {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    margin: 0 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.orientation-btn:hover, .auto-place-btn:hover {
+    background: #0056b3;
+}
+
+.ship-status {
+    margin: 10px 0;
+    font-weight: 500;
+    color: #333;
+}
+
+.ship-preview {
+    background: rgba(0, 123, 255, 0.3) !important;
+    border: 2px dashed #007bff !important;
+}
+
+.placement-error {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin-top: 10px;
+    border: 1px solid #f5c6cb;
+}
+
+/* Ship Preview Visualization */
+.current-ship-preview {
+    margin: 15px 0;
+    text-align: center;
+}
+
+.current-ship-preview p {
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #555;
+}
+
+.ship-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 50px;
+}
+
+.ship-container {
+    display: flex;
+    gap: 2px;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border: 2px dashed #dee2e6;
+}
+
+.ship-container.vertical {
+    flex-direction: column;
+}
+
+.ship-container.horizontal {
+    flex-direction: row;
+}
+
+.preview-cell {
+    width: 25px;
+    height: 25px;
+    border-radius: 3px;
+    border: 2px solid #007bff;
+    background: rgba(0, 123, 255, 0.1);
+}
+
+.preview-cell.ship {
+    background: rgba(0, 123, 255, 0.3);
+}
+
+.all-placed {
+    color: #28a745;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.game-controls {
+    margin-top: 30px;
+    text-align: center;
+    padding: 20px;
+}
+
+.game-status {
+    margin: 10px 0;
+    font-weight: 500;
+    color: #333;
+}
+
+.game-message {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #007bff;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Winning Text */
+.winning-text {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 20px 0;
+    padding: 15px;
+    border-radius: 8px;
+    animation: fadeInScale 0.6s ease forwards;
+}
+
+.winning-text.victory {
+    color: #28a745;
+    background: rgba(40, 167, 69, 0.1);
+    border: 2px solid #28a745;
+}
+
+.winning-text.defeat {
+    color: #dc3545;
+    background: rgba(220, 53, 69, 0.1);
+    border: 2px solid #dc3545;
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Confetti Animation */
+.confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #f1c40f;
+    animation: confetti-fall 3s linear infinite;
+}
+
+.confetti:nth-child(odd) {
+    background: #e74c3c;
+    width: 8px;
+    height: 8px;
+    animation-duration: 2.5s;
+}
+
+.confetti:nth-child(even) {
+    background: #3498db;
+    width: 6px;
+    height: 6px;
+    animation-duration: 3.5s;
+}
+
+.confetti:nth-child(3n) {
+    background: #2ecc71;
+    border-radius: 50%;
+}
+
+.confetti:nth-child(4n) {
+    background: #9b59b6;
+    width: 12px;
+    height: 4px;
+}
+
+.confetti:nth-child(5n) {
+    background: #f39c12;
+    border-radius: 50%;
+    width: 8px;
+    height: 8px;
+}
+
+@keyframes confetti-fall {
+    0% {
+        transform: translateY(-100vh) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes bounce {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-5px);
+    }
+}
